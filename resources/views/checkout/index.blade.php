@@ -222,35 +222,17 @@
                     </label>
                     @endif
 
-                    <!-- Option 2: Direct Bank Transfer / Raast / JazzCash -->
+                    <!-- Option 2: Direct Bank Transfer / Raast -->
                     <label class="relative flex items-start space-x-3.5 p-4 rounded-2xl border border-[#DFCBB7] bg-[#FAF4ED] cursor-pointer transition-all hover:bg-[#F8F1E7] payment-option-card">
                         <input type="radio" name="payment_method" value="bank" class="mt-1 text-[#6B4B32] focus:ring-[#6B4B32]">
                         <div class="flex-grow">
                             <div class="flex items-center justify-between">
                                 <span class="font-semibold text-xs sm:text-sm text-[#4A2F17]">
-                                    🏦 Online Bank Transfer / Raast / JazzCash
+                                    🏦 Direct Bank Transfer / Raast
                                 </span>
                             </div>
                             <p class="text-xs text-[#7A5638] mt-1">
-                                Transfer from your bank app (Meezan / HBL / Nayapay / JazzCash). Account details will appear on the receipt.
-                            </p>
-                        </div>
-                    </label>
-
-                    <!-- Option 3: WhatsApp Guided Checkout -->
-                    <label class="relative flex items-start space-x-3.5 p-4 rounded-2xl border border-[#DFCBB7] bg-[#FAF4ED] cursor-pointer transition-all hover:bg-[#F8F1E7] payment-option-card">
-                        <input type="radio" name="payment_method" value="whatsapp" class="mt-1 text-[#6B4B32] focus:ring-[#6B4B32]">
-                        <div class="flex-grow">
-                            <div class="flex items-center justify-between">
-                                <span class="font-semibold text-xs sm:text-sm text-[#4A2F17] flex items-center space-x-1">
-                                    <span>💬 1-Click WhatsApp Guided Confirmation</span>
-                                </span>
-                                <span class="text-[10px] bg-[#25D366]/20 text-[#128C7E] font-bold px-2 py-0.5 rounded-full">
-                                    Direct Chat
-                                </span>
-                            </div>
-                            <p class="text-xs text-[#7A5638] mt-1">
-                                Order will be recorded and sent to WhatsApp where our artisan team can verify custom names & dates with you.
+                                Transfer directly from your bank app (Meezan / HBL / Nayapay / Sadapay). Details will appear on your order confirmation.
                             </p>
                         </div>
                     </label>
@@ -462,25 +444,15 @@
                 });
                 </script>
 
-                <!-- Submission Actions -->
+                <!-- Submission Action -->
                 <div class="space-y-3 pt-2">
-                    <!-- Standard Submit Button -->
                     <button type="submit" 
                             name="action" 
                             value="standard" 
                             id="btn-place-order" 
-                            class="btn-luxury w-full py-4 px-6 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-center flex items-center justify-center space-x-2 shadow-md hover:shadow-lg transform transition-all duration-300 hover:scale-[1.02] active:scale-95">
-                        <span>Confirm & Place Order</span>
+                            class="btn-luxury w-full py-4 px-6 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-center flex items-center justify-center space-x-2 shadow-md hover:shadow-lg transform transition-all duration-300 hover:scale-[1.02] active:scale-95 cursor-pointer">
+                        <span id="btn-place-order-text">Confirm & Place Order</span>
                         <span>→</span>
-                    </button>
-
-                    <!-- Direct WhatsApp Alternative Button -->
-                    <button type="submit" 
-                            name="action" 
-                            value="whatsapp" 
-                            class="w-full py-3.5 px-6 rounded-full text-xs sm:text-sm font-semibold tracking-wide text-center inline-flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white transition-all shadow-sm active:scale-95">
-                        <span>💬</span>
-                        <span>Place & Open WhatsApp Bill</span>
                     </button>
                 </div>
 
@@ -523,8 +495,9 @@
             });
         });
 
-        // Payment Option Border Highlights
+        // Payment Option Border Highlights & Dynamic Button Label
         const paymentRadios = document.querySelectorAll('input[name="payment_method"]');
+        const placeOrderText = document.getElementById('btn-place-order-text');
         paymentRadios.forEach(radio => {
             radio.addEventListener('change', function () {
                 document.querySelectorAll('.payment-option-card').forEach(card => {
@@ -537,6 +510,11 @@
                     if (parentCard) {
                         parentCard.classList.remove('border', 'border-[#DFCBB7]');
                         parentCard.classList.add('border-2', 'border-[#6B4B32]');
+                    }
+                    if (placeOrderText) {
+                        placeOrderText.textContent = this.value === 'jazzcash'
+                            ? 'Pay Securely with JazzCash'
+                            : 'Confirm & Place Order';
                     }
                 }
             });

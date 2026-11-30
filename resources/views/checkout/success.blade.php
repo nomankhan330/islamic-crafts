@@ -48,25 +48,35 @@
             Thank you for choosing Islamic Crafts. Your handcrafted creations are being prepared with artisanal love and precision.
         </p>
 
-        <!-- Order Number Badge -->
-        <div class="inline-flex items-center space-x-2 bg-[#FAF4ED] border border-[#DFCBB7] rounded-full px-5 py-2 shadow-2xs">
-            <span class="text-xs text-[#8A6749]">Order Tracking #:</span>
-            <span class="font-mono text-xs sm:text-sm font-bold text-[#4A2F17]">{{ $order->order_number }}</span>
+        <!-- Order Number & Payment Status Badges -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <div class="inline-flex items-center space-x-2 bg-[#FAF4ED] border border-[#DFCBB7] rounded-full px-5 py-2 shadow-2xs">
+                <span class="text-xs text-[#8A6749]">Order Tracking #:</span>
+                <span class="font-mono text-xs sm:text-sm font-bold text-[#4A2F17]">{{ $order->order_number }}</span>
+            </div>
+
+            @if($order->payment_method === 'jazzcash')
+                <div class="inline-flex items-center space-x-1.5 rounded-full px-4 py-2 text-xs font-semibold border {{ $order->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
+                    <span>💳</span>
+                    <span>JazzCash: {{ ucfirst($order->payment_status ?? 'unpaid') }}</span>
+                </div>
+            @endif
         </div>
 
-        <!-- WhatsApp Sync Notification -->
-        @if(session('wa_url'))
-        <div class="mt-6 max-w-md mx-auto">
-            <a href="{{ session('wa_url') }}" target="_blank" class="w-full py-3.5 px-6 rounded-full text-xs sm:text-sm font-semibold tracking-wide inline-flex items-center justify-center space-x-2 bg-[#25D366] hover:bg-[#1EBE5D] text-white transition-all shadow-md transform hover:scale-[1.02]">
-                <span>💬</span>
-                <span>Send Order Receipt to WhatsApp Now</span>
-                <span>→</span>
+        <!-- Primary Action: Track Order Live (or Retry JazzCash if unpaid/failed) -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            @if($order->payment_method === 'jazzcash' && ($order->payment_status ?? 'unpaid') !== 'paid')
+                <a href="{{ route('payment.jazzcash.pay', $order->id) }}" class="py-3.5 px-7 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center space-x-2 bg-[#9C1C23] hover:bg-[#7E161C] text-white transition-all shadow-md">
+                    <span>💳</span>
+                    <span>Complete JazzCash Payment Now →</span>
+                </a>
+            @endif
+
+            <a href="{{ route('orders.track', ['order_number' => $order->order_number]) }}" class="btn-luxury py-3.5 px-7 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center space-x-2 shadow-sm">
+                <span>📦</span>
+                <span>Track Order Live →</span>
             </a>
-            <p class="text-[11px] text-[#8A6749] mt-2">
-                Click above to instantly notify our artisan workshop on WhatsApp with your invoice!
-            </p>
         </div>
-        @endif
     </div>
 
     <!-- Order Details Invoice Card -->

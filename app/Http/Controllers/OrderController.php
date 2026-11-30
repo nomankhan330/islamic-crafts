@@ -23,7 +23,7 @@ class OrderController extends Controller
             return redirect()->route('cart.index')->with('error', 'Aapka cart khali hai. Pehle kuch add karain!');
         }
         $total = $this->cartService->getTotal();
-        $jazzCashEnabled = $this->jazzCash->isEnabled() && $this->jazzCash->isConfigured();
+        $jazzCashEnabled = $this->jazzCash->isEnabled();
         return view('checkout.index', compact('cart', 'total', 'jazzCashEnabled'));
     }
 
@@ -137,28 +137,14 @@ class OrderController extends Controller
         }
 
         // Redirect to JazzCash Hosted Checkout if selected & enabled
-        if ($paymentMethod === 'jazzcash' && $this->jazzCash->isEnabled() && $this->jazzCash->isConfigured()) {
+        if ($paymentMethod === 'jazzcash' && $this->jazzCash->isEnabled()) {
             return redirect()->route('payment.jazzcash.pay', $order->id);
         }
 
-        $orderData = $request->all();
-        $orderData['order_number'] = $order->order_number;
-        $orderData['payment_method'] = $paymentLabel;
-
-        $waMessage = $this->cartService->generateWhatsAppMessage($orderData);
-        $waNumber = StoreSetting::getValue('whatsapp_number', env('WHATSAPP_NUMBER', '923001234567'));
-        $cleanWaNumber = preg_replace('/[^0-9]/', '', $waNumber);
-        $waUrl = 'https://wa.me/' . $cleanWaNumber . '?text=' . urlencode($waMessage);
-
         $this->cartService->clear();
 
-        if ($request->input('action') === 'whatsapp' || $paymentMethod === 'whatsapp') {
-            return redirect()->away($waUrl);
-        }
-
         return redirect()->route('order.success', $order->id)->with([
-            'wa_url' => $waUrl,
-            'success' => 'Shukriya! Aapka order kamyabi se record ho gaya hai. 🎉'
+            'success' => 'Shukriya! Aapka order kamyabi se place ho gaya hai. 🎉'
         ]);
     }
 
