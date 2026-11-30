@@ -448,15 +448,21 @@
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('about') }}" class="hover:text-[#4A2F17] hover:translate-x-1 inline-flex items-center space-x-1.5 transition-all">
+                            <a href="{{ route('refund') }}" class="hover:text-[#4A2F17] hover:translate-x-1 inline-flex items-center space-x-1.5 transition-all">
                                 <span class="text-[#B38E6A]">›</span>
-                                <span>Shipping & Breakage Guarantee</span>
+                                <span>Refund & Return Policy</span>
                             </a>
                         </li>
                         <li>
-                            <a href="{{ route('about') }}" class="hover:text-[#4A2F17] hover:translate-x-1 inline-flex items-center space-x-1.5 transition-all">
+                            <a href="{{ route('privacy') }}" class="hover:text-[#4A2F17] hover:translate-x-1 inline-flex items-center space-x-1.5 transition-all">
                                 <span class="text-[#B38E6A]">›</span>
-                                <span>Frequently Asked Questions</span>
+                                <span>Privacy Policy</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ route('terms') }}" class="hover:text-[#4A2F17] hover:translate-x-1 inline-flex items-center space-x-1.5 transition-all">
+                                <span class="text-[#B38E6A]">›</span>
+                                <span>Terms & Conditions</span>
                             </a>
                         </li>
                     </ul>
@@ -516,7 +522,10 @@
                 </div>
 
                 <!-- Bottom Links -->
-                <div class="flex items-center space-x-5 text-xs text-[#7A5B3E]">
+                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#7A5B3E]">
+                    <a href="{{ route('privacy') }}" class="hover:text-[#4A2F17] transition-colors">Privacy Policy</a>
+                    <a href="{{ route('refund') }}" class="hover:text-[#4A2F17] transition-colors">Refund Policy</a>
+                    <a href="{{ route('terms') }}" class="hover:text-[#4A2F17] transition-colors">Terms & Conditions</a>
                     <a href="{{ route('about') }}" class="hover:text-[#4A2F17] transition-colors">About Us</a>
                     <span class="text-[#D4C1AB]">|</span>
                     <a href="{{ route('contact') }}" class="hover:text-[#4A2F17] transition-colors">Contact Us</a>

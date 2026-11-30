@@ -78,9 +78,12 @@ Route::get('/wishlist/items', function (Request $request) {
 Route::get('/custom-orders', [CustomOrderController::class, 'index'])->name('custom-orders');
 Route::post('/custom-orders', [CustomOrderController::class, 'store'])->name('custom-orders.store');
 
-// Static Pages
+// Static & Legal Policy Pages
 Route::view('/about', 'about')->name('about');
 Route::view('/contact', 'contact')->name('contact');
+Route::view('/privacy-policy', 'policies.privacy')->name('privacy');
+Route::view('/refund-policy', 'policies.refund')->name('refund');
+Route::view('/terms-and-conditions', 'policies.terms')->name('terms');
 
 // Newsletter Subscription
 Route::post('/subscribe', function (Request $request) {
