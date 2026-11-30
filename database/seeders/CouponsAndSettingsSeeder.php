@@ -42,6 +42,11 @@ class CouponsAndSettingsSeeder extends Seeder
             'delivery_fee' => '250',
             'studio_hours' => 'Mon – Sat, 10 AM – 9 PM PKT',
             'announcement_text' => '✨ Free Nationwide Delivery on orders over Rs. 2,500 • Use code CRAFTY10 for 10% OFF!',
+            'jazzcash_enabled' => '0',
+            'jazzcash_mode' => 'sandbox',
+            'jazzcash_merchant_id' => env('JAZZCASH_MERCHANT_ID', ''),
+            'jazzcash_password' => env('JAZZCASH_PASSWORD', ''),
+            'jazzcash_integrity_salt' => env('JAZZCASH_INTEGRITY_SALT', ''),
         ];
 
         foreach ($defaults as $key => $val) {

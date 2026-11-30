@@ -4,6 +4,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
+use App\Http\Controllers\JazzCashController;
 use App\Http\Controllers\CustomOrderController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -50,6 +51,10 @@ Route::post('/checkout/apply-coupon', [OrderController::class, 'applyCoupon'])->
 Route::post('/checkout/place', [OrderController::class, 'placeOrder'])->name('order.place');
 Route::get('/order/success/{order}', [OrderController::class, 'success'])->name('order.success');
 Route::get('/track-order', [OrderController::class, 'track'])->name('orders.track');
+
+// JazzCash Payment Gateway Routes
+Route::get('/payment/jazzcash/pay/{order}', [JazzCashController::class, 'pay'])->name('payment.jazzcash.pay');
+Route::match(['get', 'post'], '/payment/jazzcash/callback', [JazzCashController::class, 'callback'])->name('payment.jazzcash.callback');
 
 // Wishlist Products Lookup API (for Saved Favorites Drawer)
 Route::get('/wishlist/items', function (Request $request) {

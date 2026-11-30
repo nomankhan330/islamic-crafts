@@ -11,7 +11,12 @@ class Order extends Model
     protected $fillable = [
         'order_number', 'customer_name', 'customer_phone', 'customer_email',
         'customer_address', 'city', 'total_amount', 'coupon_code', 'discount_amount',
+        'payment_method', 'payment_status', 'transaction_id', 'payment_response',
         'status', 'notes', 'is_custom_order'
+    ];
+
+    protected $casts = [
+        'payment_response' => 'array',
     ];
 
     public function items(): HasMany

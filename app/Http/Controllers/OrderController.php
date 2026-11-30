@@ -6,11 +6,15 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\StoreSetting;
 use App\Services\CartService;
+use App\Services\JazzCashService;
 use Illuminate\Http\Request;
 
 class OrderController extends Controller
 {
-    public function __construct(private CartService $cartService) {}
+    public function __construct(
+        private CartService $cartService,
+        private JazzCashService $jazzCash
+    ) {}
 
     public function checkout()
     {
@@ -19,7 +23,8 @@ class OrderController extends Controller
             return redirect()->route('cart.index')->with('error', 'Aapka cart khali hai. Pehle kuch add karain!');
         }
         $total = $this->cartService->getTotal();
-        return view('checkout.index', compact('cart', 'total'));
+        $jazzCashEnabled = $this->jazzCash->isEnabled() && $this->jazzCash->isConfigured();
+        return view('checkout.index', compact('cart', 'total', 'jazzCashEnabled'));
     }
 
     public function applyCoupon(Request $request)
@@ -65,7 +70,7 @@ class OrderController extends Controller
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
             'notes' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|string|in:cod,bank,whatsapp',
+            'payment_method' => 'nullable|string|in:cod,bank,whatsapp,jazzcash',
             'coupon_code' => 'nullable|string|max:50',
         ]);
 
@@ -95,6 +100,7 @@ class OrderController extends Controller
         $paymentMethod = $request->input('payment_method', 'cod');
         $notes = $request->notes;
         $paymentLabel = match ($paymentMethod) {
+            'jazzcash' => 'JazzCash Online Payment',
             'bank' => 'Bank Transfer / Raast / JazzCash',
             'whatsapp' => 'WhatsApp Guided Order',
             default => 'Cash on Delivery (COD)'
@@ -113,6 +119,8 @@ class OrderController extends Controller
             'total_amount' => $finalTotal,
             'coupon_code' => $appliedCouponCode,
             'discount_amount' => $discountAmount,
+            'payment_method' => $paymentMethod,
+            'payment_status' => 'unpaid',
             'notes' => $notes,
             'status' => 'pending',
             'is_custom_order' => false,
@@ -126,6 +134,11 @@ class OrderController extends Controller
                 'quantity' => $item['quantity'],
                 'customization_details' => $item['customization'] ?? null,
             ]);
+        }
+
+        // Redirect to JazzCash Hosted Checkout if selected & enabled
+        if ($paymentMethod === 'jazzcash' && $this->jazzCash->isEnabled() && $this->jazzCash->isConfigured()) {
+            return redirect()->route('payment.jazzcash.pay', $order->id);
         }
 
         $orderData = $request->all();

@@ -63,6 +63,10 @@
             <div class="sm:text-right">
                 <p class="text-[10px] font-bold uppercase tracking-widest text-[#9A714C] mb-1.5">Order Summary</p>
                 <p class="text-[#5C3D24]"><strong>Status:</strong> {{ ucfirst($order->status) }}</p>
+                <p class="text-[#5C3D24] mt-0.5"><strong>Payment:</strong> {{ strtoupper($order->payment_method ?? 'COD') }} ({{ ucfirst($order->payment_status ?? 'unpaid') }})</p>
+                @if($order->transaction_id)
+                    <p class="text-[11px] font-mono text-[#7D5A3C] mt-0.5">Txn Ref: {{ $order->transaction_id }}</p>
+                @endif
                 @if($order->coupon_code)
                     <p class="text-emerald-700 mt-1"><strong>Promo Code:</strong> {{ $order->coupon_code }}</p>
                 @endif

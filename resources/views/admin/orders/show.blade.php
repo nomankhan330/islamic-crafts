@@ -50,11 +50,26 @@
                     <span class="px-3.5 py-1 rounded-full text-xs font-semibold border {{ $statusBadge[$order->status] ?? 'bg-white/10 text-white border-white/20' }}">
                         ● {{ ucfirst($order->status) }}
                     </span>
+                    @php
+                        $payStatus = $order->payment_status ?? 'unpaid';
+                        $payClass = match ($payStatus) {
+                            'paid' => 'bg-emerald-500/25 text-emerald-200 border-emerald-400/40',
+                            'failed' => 'bg-rose-500/25 text-rose-200 border-rose-400/40',
+                            default => 'bg-white/10 text-[#E8D5C0] border-white/20',
+                        };
+                    @endphp
+                    <span class="px-3 py-1 rounded-full text-[11px] font-semibold border {{ $payClass }}">
+                        💳 {{ strtoupper($order->payment_method ?? 'COD') }} • {{ ucfirst($payStatus) }}
+                    </span>
                 </div>
                 <p class="text-xs text-[#DBC4AC] mt-1.5">
                     Placed on {{ $order->created_at->format('l, d F Y \a\t h:i A') }}
                     <span class="text-[#C6A47E] mx-1">•</span>
                     <span>{{ $order->created_at->diffForHumans() }}</span>
+                    @if($order->transaction_id)
+                        <span class="text-[#C6A47E] mx-1">•</span>
+                        <span class="font-mono text-[#F5DEC2]">Txn: {{ $order->transaction_id }}</span>
+                    @endif
                 </p>
             </div>
 

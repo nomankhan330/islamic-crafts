@@ -72,6 +72,68 @@
             <input type="text" name="announcement_text" value="{{ old('announcement_text', $settings['announcement_text']) }}" class="w-full bg-[#F5ECE1] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
         </div>
 
+        <!-- JazzCash Payment Gateway Settings -->
+        <div class="rounded-2xl bg-[#F5ECE1]/80 border border-[#DFCBB7] p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E4D1BD]">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#9C1C23] to-[#C8232C] text-white font-bold flex items-center justify-center text-xs shadow-xs flex-shrink-0">
+                        JC
+                    </div>
+                    <div>
+                        <h3 class="font-serif-lux text-xl font-semibold text-[#4A301A] leading-tight">JazzCash Payment Gateway</h3>
+                        <p class="text-[11px] text-[#8A6749]">Enable or disable JazzCash Wallet & Card checkout anytime</p>
+                    </div>
+                </div>
+
+                <!-- Enable / Disable Toggle -->
+                <label class="inline-flex items-center space-x-2.5 cursor-pointer select-none bg-[#FAF4ED] border border-[#DFCBB7] px-3.5 py-2 rounded-full">
+                    <input type="checkbox"
+                           name="jazzcash_enabled"
+                           value="1"
+                           {{ old('jazzcash_enabled', $settings['jazzcash_enabled']) === '1' ? 'checked' : '' }}
+                           class="w-4 h-4 rounded text-[#6B4B32] focus:ring-[#6B4B32] cursor-pointer">
+                    <span class="text-xs font-semibold {{ $settings['jazzcash_enabled'] === '1' ? 'text-emerald-800' : 'text-[#7A5A3E]' }}">
+                        {{ $settings['jazzcash_enabled'] === '1' ? '● Enabled on Checkout' : '○ Disabled (Hidden)' }}
+                    </span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Environment Mode</label>
+                    <select name="jazzcash_mode" class="w-full bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                        <option value="sandbox" {{ old('jazzcash_mode', $settings['jazzcash_mode']) === 'sandbox' ? 'selected' : '' }}>🧪 Sandbox (Testing Mode)</option>
+                        <option value="live" {{ old('jazzcash_mode', $settings['jazzcash_mode']) === 'live' ? 'selected' : '' }}>🔒 Live (Production Mode)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Merchant ID (<code>pp_MerchantID</code>)</label>
+                    <input type="text" name="jazzcash_merchant_id" value="{{ old('jazzcash_merchant_id', $settings['jazzcash_merchant_id']) }}" placeholder="e.g. MC12345" class="w-full font-mono bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Password (<code>pp_Password</code>)</label>
+                    <input type="password" name="jazzcash_password" value="{{ old('jazzcash_password', $settings['jazzcash_password']) }}" placeholder="JazzCash Merchant Password" class="w-full font-mono bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Integrity Salt (HMAC Key)</label>
+                    <input type="password" name="jazzcash_integrity_salt" value="{{ old('jazzcash_integrity_salt', $settings['jazzcash_integrity_salt']) }}" placeholder="JazzCash Integrity Salt" class="w-full font-mono bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-[#FAF4ED] border border-[#E4D1BD] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0">
+                    <span class="font-semibold text-[#52351E] block">Return / Callback URL (Paste in JazzCash Portal):</span>
+                    <code class="text-[#8A6749] break-all">{{ route('payment.jazzcash.callback') }}</code>
+                </div>
+                <button type="button" onclick="navigator.clipboard.writeText('{{ route('payment.jazzcash.callback') }}'); this.textContent='Copied ✓'; setTimeout(()=>this.textContent='Copy URL',1500);" class="px-3 py-1.5 rounded-lg bg-[#6B4B32] text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer">
+                    Copy URL
+                </button>
+            </div>
+        </div>
+
         <div class="pt-2 flex justify-end">
             <button type="submit" class="btn-luxury px-7 py-3 rounded-full text-xs font-semibold shadow-sm cursor-pointer">
                 Save Storefront Settings ✨

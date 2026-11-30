@@ -19,6 +19,11 @@ class SettingController extends Controller
             'delivery_fee' => StoreSetting::getValue('delivery_fee', '250'),
             'studio_hours' => StoreSetting::getValue('studio_hours', 'Mon – Sat, 10 AM – 9 PM PKT'),
             'announcement_text' => StoreSetting::getValue('announcement_text', '✨ Free Nationwide Delivery on orders over Rs. 2,500 • Use code CRAFTY10 for 10% OFF!'),
+            'jazzcash_enabled' => StoreSetting::getValue('jazzcash_enabled', '0'),
+            'jazzcash_mode' => StoreSetting::getValue('jazzcash_mode', 'sandbox'),
+            'jazzcash_merchant_id' => StoreSetting::getValue('jazzcash_merchant_id', env('JAZZCASH_MERCHANT_ID', '')),
+            'jazzcash_password' => StoreSetting::getValue('jazzcash_password', env('JAZZCASH_PASSWORD', '')),
+            'jazzcash_integrity_salt' => StoreSetting::getValue('jazzcash_integrity_salt', env('JAZZCASH_INTEGRITY_SALT', '')),
         ];
 
         return view('admin.settings.index', compact('settings'));
@@ -35,12 +40,18 @@ class SettingController extends Controller
             'delivery_fee' => 'nullable|numeric|min:0',
             'studio_hours' => 'nullable|string|max:120',
             'announcement_text' => 'nullable|string|max:255',
+            'jazzcash_mode' => 'nullable|in:sandbox,live',
+            'jazzcash_merchant_id' => 'nullable|string|max:100',
+            'jazzcash_password' => 'nullable|string|max:100',
+            'jazzcash_integrity_salt' => 'nullable|string|max:150',
         ]);
+
+        $validated['jazzcash_enabled'] = $request->boolean('jazzcash_enabled') ? '1' : '0';
 
         foreach ($validated as $key => $val) {
             StoreSetting::setValue($key, $val ?? '');
         }
 
-        return back()->with('success', 'Storefront settings saved successfully! ⚙️✨');
+        return back()->with('success', 'Storefront & JazzCash settings saved successfully! ⚙️✨');
     }
 }
