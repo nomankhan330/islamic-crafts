@@ -85,14 +85,19 @@
                     </div>
                 </div>
 
-                <!-- Enable / Disable Toggle -->
-                <label class="inline-flex items-center space-x-2.5 cursor-pointer select-none bg-[#FAF4ED] border border-[#DFCBB7] px-3.5 py-2 rounded-full">
-                    <input type="checkbox"
-                           name="jazzcash_enabled"
-                           value="1"
-                           {{ old('jazzcash_enabled', $settings['jazzcash_enabled']) === '1' ? 'checked' : '' }}
-                           class="w-4 h-4 rounded text-[#6B4B32] focus:ring-[#6B4B32] cursor-pointer">
-                    <span class="text-xs font-semibold {{ $settings['jazzcash_enabled'] === '1' ? 'text-emerald-800' : 'text-[#7A5A3E]' }}">
+                <!-- Enable / Disable Visual Switch -->
+                <label class="inline-flex items-center space-x-3 cursor-pointer select-none bg-[#FAF4ED] border border-[#DFCBB7] px-4 py-2 rounded-full shadow-2xs">
+                    <div class="relative">
+                        <input type="checkbox"
+                               id="jazzcash-enabled-toggle"
+                               name="jazzcash_enabled"
+                               value="1"
+                               {{ old('jazzcash_enabled', $settings['jazzcash_enabled']) === '1' ? 'checked' : '' }}
+                               class="sr-only peer">
+                        <div class="w-10 h-5 bg-[#D8C5B2] rounded-full peer peer-checked:bg-emerald-600 transition-colors"></div>
+                        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-transform peer-checked:translate-x-5"></div>
+                    </div>
+                    <span id="jazzcash-toggle-label" class="text-xs font-semibold {{ $settings['jazzcash_enabled'] === '1' ? 'text-emerald-800' : 'text-[#7A5A3E]' }}">
                         {{ $settings['jazzcash_enabled'] === '1' ? '● Enabled on Checkout' : '○ Disabled (Hidden)' }}
                     </span>
                 </label>
@@ -142,5 +147,21 @@
     </form>
 
 </div>
+
+<script>
+document.getElementById('jazzcash-enabled-toggle')?.addEventListener('change', function () {
+    const label = document.getElementById('jazzcash-toggle-label');
+    if (!label) return;
+    if (this.checked) {
+        label.textContent = '● Enabled on Checkout';
+        label.classList.remove('text-[#7A5A3E]');
+        label.classList.add('text-emerald-800');
+    } else {
+        label.textContent = '○ Disabled (Hidden)';
+        label.classList.remove('text-emerald-800');
+        label.classList.add('text-[#7A5A3E]');
+    }
+});
+</script>
 
 @endsection
