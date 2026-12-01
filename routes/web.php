@@ -5,6 +5,7 @@ use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\JazzCashController;
+use App\Http\Controllers\EasypaisaController;
 use App\Http\Controllers\CustomOrderController;
 use App\Http\Controllers\Admin\AuthController as AdminAuthController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -55,6 +56,10 @@ Route::get('/track-order', [OrderController::class, 'track'])->name('orders.trac
 // JazzCash Payment Gateway Routes
 Route::get('/payment/jazzcash/pay/{order}', [JazzCashController::class, 'pay'])->name('payment.jazzcash.pay');
 Route::match(['get', 'post'], '/payment/jazzcash/callback', [JazzCashController::class, 'callback'])->name('payment.jazzcash.callback');
+
+// Easypaisa Payment Gateway Routes
+Route::get('/payment/easypaisa/pay/{order}', [EasypaisaController::class, 'pay'])->name('payment.easypaisa.pay');
+Route::match(['get', 'post'], '/payment/easypaisa/callback', [EasypaisaController::class, 'callback'])->name('payment.easypaisa.callback');
 
 // Wishlist Products Lookup API (for Saved Favorites Drawer)
 Route::get('/wishlist/items', function (Request $request) {

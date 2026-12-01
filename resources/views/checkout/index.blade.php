@@ -222,6 +222,27 @@
                     </label>
                     @endif
 
+                    @if(!empty($easypaisaEnabled))
+                    <!-- Option: Easypaisa Online Payment Gateway (Enabled via Admin Settings) -->
+                    <label class="relative flex items-start space-x-3.5 p-4 rounded-2xl border border-[#DFCBB7] bg-[#FAF4ED] cursor-pointer transition-all hover:bg-[#F8F1E7] payment-option-card">
+                        <input type="radio" name="payment_method" value="easypaisa" class="mt-1 text-[#6B4B32] focus:ring-[#6B4B32]">
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold text-xs sm:text-sm text-[#4A2F17] flex items-center space-x-2">
+                                    <span class="inline-flex items-center justify-center px-1.5 py-0.5 rounded bg-[#00A859] text-white text-[10px] font-bold">ep</span>
+                                    <span>Pay Online via Easypaisa Wallet / Card</span>
+                                </span>
+                                <span class="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
+                                    Instant
+                                </span>
+                            </div>
+                            <p class="text-xs text-[#7A5638] mt-1">
+                                Pay instantly & securely using your Easypaisa Mobile Account or Visa / Mastercard.
+                            </p>
+                        </div>
+                    </label>
+                    @endif
+
                     <!-- Option 2: Direct Bank Transfer / Raast -->
                     <label class="relative flex items-start space-x-3.5 p-4 rounded-2xl border border-[#DFCBB7] bg-[#FAF4ED] cursor-pointer transition-all hover:bg-[#F8F1E7] payment-option-card">
                         <input type="radio" name="payment_method" value="bank" class="mt-1 text-[#6B4B32] focus:ring-[#6B4B32]">
@@ -512,9 +533,13 @@
                         parentCard.classList.add('border-2', 'border-[#6B4B32]');
                     }
                     if (placeOrderText) {
-                        placeOrderText.textContent = this.value === 'jazzcash'
-                            ? 'Pay Securely with JazzCash'
-                            : 'Confirm & Place Order';
+                        if (this.value === 'jazzcash') {
+                            placeOrderText.textContent = 'Pay Securely with JazzCash';
+                        } else if (this.value === 'easypaisa') {
+                            placeOrderText.textContent = 'Pay Securely with Easypaisa';
+                        } else {
+                            placeOrderText.textContent = 'Confirm & Place Order';
+                        }
                     }
                 }
             });

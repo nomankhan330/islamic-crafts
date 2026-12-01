@@ -24,6 +24,10 @@ class SettingController extends Controller
             'jazzcash_merchant_id' => StoreSetting::getValue('jazzcash_merchant_id', env('JAZZCASH_MERCHANT_ID', '')),
             'jazzcash_password' => StoreSetting::getValue('jazzcash_password', env('JAZZCASH_PASSWORD', '')),
             'jazzcash_integrity_salt' => StoreSetting::getValue('jazzcash_integrity_salt', env('JAZZCASH_INTEGRITY_SALT', '')),
+            'easypaisa_enabled' => StoreSetting::getValue('easypaisa_enabled', '0'),
+            'easypaisa_mode' => StoreSetting::getValue('easypaisa_mode', 'sandbox'),
+            'easypaisa_store_id' => StoreSetting::getValue('easypaisa_store_id', env('EASYPAISA_STORE_ID', '')),
+            'easypaisa_hash_key' => StoreSetting::getValue('easypaisa_hash_key', env('EASYPAISA_HASH_KEY', '')),
         ];
 
         return view('admin.settings.index', compact('settings'));
@@ -44,14 +48,18 @@ class SettingController extends Controller
             'jazzcash_merchant_id' => 'nullable|string|max:100',
             'jazzcash_password' => 'nullable|string|max:100',
             'jazzcash_integrity_salt' => 'nullable|string|max:150',
+            'easypaisa_mode' => 'nullable|in:sandbox,live',
+            'easypaisa_store_id' => 'nullable|string|max:100',
+            'easypaisa_hash_key' => 'nullable|string|max:150',
         ]);
 
         $validated['jazzcash_enabled'] = $request->boolean('jazzcash_enabled') ? '1' : '0';
+        $validated['easypaisa_enabled'] = $request->boolean('easypaisa_enabled') ? '1' : '0';
 
         foreach ($validated as $key => $val) {
             StoreSetting::setValue($key, $val ?? '');
         }
 
-        return back()->with('success', 'Storefront & JazzCash settings saved successfully! ⚙️✨');
+        return back()->with('success', 'Storefront, JazzCash & Easypaisa settings saved successfully! ⚙️✨');
     }
 }

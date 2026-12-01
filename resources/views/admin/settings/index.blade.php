@@ -139,6 +139,68 @@
             </div>
         </div>
 
+        <!-- Easypaisa Payment Gateway Settings -->
+        <div class="rounded-2xl bg-[#F5ECE1]/80 border border-[#DFCBB7] p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E4D1BD]">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00A859] to-[#007D42] text-white font-bold flex items-center justify-center text-xs shadow-xs flex-shrink-0">
+                        ep
+                    </div>
+                    <div>
+                        <h3 class="font-serif-lux text-xl font-semibold text-[#4A301A] leading-tight">Easypaisa Payment Gateway</h3>
+                        <p class="text-[11px] text-[#8A6749]">Enable or disable Easypaisa Mobile Account & Card checkout anytime</p>
+                    </div>
+                </div>
+
+                <!-- Enable / Disable Visual Switch -->
+                <label class="inline-flex items-center space-x-3 cursor-pointer select-none bg-[#FAF4ED] border border-[#DFCBB7] px-4 py-2 rounded-full shadow-2xs">
+                    <div class="relative">
+                        <input type="checkbox"
+                               id="easypaisa-enabled-toggle"
+                               name="easypaisa_enabled"
+                               value="1"
+                               {{ old('easypaisa_enabled', $settings['easypaisa_enabled']) === '1' ? 'checked' : '' }}
+                               class="sr-only peer">
+                        <div class="w-10 h-5 bg-[#D8C5B2] rounded-full peer peer-checked:bg-emerald-600 transition-colors"></div>
+                        <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow-xs transition-transform peer-checked:translate-x-5"></div>
+                    </div>
+                    <span id="easypaisa-toggle-label" class="text-xs font-semibold {{ $settings['easypaisa_enabled'] === '1' ? 'text-emerald-800' : 'text-[#7A5A3E]' }}">
+                        {{ $settings['easypaisa_enabled'] === '1' ? '● Enabled on Checkout' : '○ Disabled (Hidden)' }}
+                    </span>
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Environment Mode</label>
+                    <select name="easypaisa_mode" class="w-full bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                        <option value="sandbox" {{ old('easypaisa_mode', $settings['easypaisa_mode']) === 'sandbox' ? 'selected' : '' }}>🧪 Sandbox (Testing Mode)</option>
+                        <option value="live" {{ old('easypaisa_mode', $settings['easypaisa_mode']) === 'live' ? 'selected' : '' }}>🔒 Live (Production Mode)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Store ID (<code>storeId</code>)</label>
+                    <input type="text" name="easypaisa_store_id" value="{{ old('easypaisa_store_id', $settings['easypaisa_store_id']) }}" placeholder="e.g. 12345" class="w-full font-mono bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#52351E] mb-1.5">Hash Key (AES-128 Key)</label>
+                    <input type="password" name="easypaisa_hash_key" value="{{ old('easypaisa_hash_key', $settings['easypaisa_hash_key']) }}" placeholder="Easypay 16-char Hash Key" class="w-full font-mono bg-[#FAF4ED] border border-[#DFCBB7] rounded-xl px-4 py-2.5 text-xs text-[#432C19] outline-none focus:border-[#6B4B32]">
+                </div>
+            </div>
+
+            <div class="rounded-xl bg-[#FAF4ED] border border-[#E4D1BD] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+                <div class="min-w-0">
+                    <span class="font-semibold text-[#52351E] block">PostBack / Callback URL (Paste in Easypay Merchant Portal):</span>
+                    <code class="text-[#8A6749] break-all">{{ route('payment.easypaisa.callback') }}</code>
+                </div>
+                <button type="button" onclick="navigator.clipboard.writeText('{{ route('payment.easypaisa.callback') }}'); this.textContent='Copied ✓'; setTimeout(()=>this.textContent='Copy URL',1500);" class="px-3 py-1.5 rounded-lg bg-[#00A859] text-white text-[11px] font-semibold flex-shrink-0 cursor-pointer">
+                    Copy URL
+                </button>
+            </div>
+        </div>
+
         <div class="pt-2 flex justify-end">
             <button type="submit" class="btn-luxury px-7 py-3 rounded-full text-xs font-semibold shadow-sm cursor-pointer">
                 Save Storefront Settings ✨
@@ -149,19 +211,23 @@
 </div>
 
 <script>
-document.getElementById('jazzcash-enabled-toggle')?.addEventListener('change', function () {
-    const label = document.getElementById('jazzcash-toggle-label');
-    if (!label) return;
-    if (this.checked) {
-        label.textContent = '● Enabled on Checkout';
-        label.classList.remove('text-[#7A5A3E]');
-        label.classList.add('text-emerald-800');
-    } else {
-        label.textContent = '○ Disabled (Hidden)';
-        label.classList.remove('text-emerald-800');
-        label.classList.add('text-[#7A5A3E]');
-    }
-});
+function bindGatewayToggle(toggleId, labelId) {
+    document.getElementById(toggleId)?.addEventListener('change', function () {
+        const label = document.getElementById(labelId);
+        if (!label) return;
+        if (this.checked) {
+            label.textContent = '● Enabled on Checkout';
+            label.classList.remove('text-[#7A5A3E]');
+            label.classList.add('text-emerald-800');
+        } else {
+            label.textContent = '○ Disabled (Hidden)';
+            label.classList.remove('text-emerald-800');
+            label.classList.add('text-[#7A5A3E]');
+        }
+    });
+}
+bindGatewayToggle('jazzcash-enabled-toggle', 'jazzcash-toggle-label');
+bindGatewayToggle('easypaisa-enabled-toggle', 'easypaisa-toggle-label');
 </script>
 
 @endsection

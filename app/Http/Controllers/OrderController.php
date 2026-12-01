@@ -6,6 +6,7 @@ use App\Models\Coupon;
 use App\Models\Order;
 use App\Models\StoreSetting;
 use App\Services\CartService;
+use App\Services\EasypaisaService;
 use App\Services\JazzCashService;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,8 @@ class OrderController extends Controller
 {
     public function __construct(
         private CartService $cartService,
-        private JazzCashService $jazzCash
+        private JazzCashService $jazzCash,
+        private EasypaisaService $easypaisa
     ) {}
 
     public function checkout()
@@ -24,7 +26,8 @@ class OrderController extends Controller
         }
         $total = $this->cartService->getTotal();
         $jazzCashEnabled = $this->jazzCash->isEnabled();
-        return view('checkout.index', compact('cart', 'total', 'jazzCashEnabled'));
+        $easypaisaEnabled = $this->easypaisa->isEnabled();
+        return view('checkout.index', compact('cart', 'total', 'jazzCashEnabled', 'easypaisaEnabled'));
     }
 
     public function applyCoupon(Request $request)
@@ -70,7 +73,7 @@ class OrderController extends Controller
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
             'notes' => 'nullable|string|max:500',
-            'payment_method' => 'nullable|string|in:cod,bank,whatsapp,jazzcash',
+            'payment_method' => 'nullable|string|in:cod,bank,whatsapp,jazzcash,easypaisa',
             'coupon_code' => 'nullable|string|max:50',
         ]);
 
@@ -101,8 +104,8 @@ class OrderController extends Controller
         $notes = $request->notes;
         $paymentLabel = match ($paymentMethod) {
             'jazzcash' => 'JazzCash Online Payment',
-            'bank' => 'Bank Transfer / Raast / JazzCash',
-            'whatsapp' => 'WhatsApp Guided Order',
+            'easypaisa' => 'Easypaisa Online Payment',
+            'bank' => 'Direct Bank Transfer / Raast',
             default => 'Cash on Delivery (COD)'
         };
         $notes = ($notes ? $notes . ' | ' : '') . 'Payment Method: ' . $paymentLabel;
@@ -139,6 +142,11 @@ class OrderController extends Controller
         // Redirect to JazzCash Hosted Checkout if selected & enabled
         if ($paymentMethod === 'jazzcash' && $this->jazzCash->isEnabled()) {
             return redirect()->route('payment.jazzcash.pay', $order->id);
+        }
+
+        // Redirect to Easypaisa Hosted Checkout if selected & enabled
+        if ($paymentMethod === 'easypaisa' && $this->easypaisa->isEnabled()) {
+            return redirect()->route('payment.easypaisa.pay', $order->id);
         }
 
         $this->cartService->clear();

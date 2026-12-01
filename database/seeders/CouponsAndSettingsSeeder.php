@@ -47,6 +47,10 @@ class CouponsAndSettingsSeeder extends Seeder
             'jazzcash_merchant_id' => env('JAZZCASH_MERCHANT_ID', ''),
             'jazzcash_password' => env('JAZZCASH_PASSWORD', ''),
             'jazzcash_integrity_salt' => env('JAZZCASH_INTEGRITY_SALT', ''),
+            'easypaisa_enabled' => '0',
+            'easypaisa_mode' => 'sandbox',
+            'easypaisa_store_id' => env('EASYPAISA_STORE_ID', ''),
+            'easypaisa_hash_key' => env('EASYPAISA_HASH_KEY', ''),
         ];
 
         foreach ($defaults as $key => $val) {

@@ -55,20 +55,25 @@
                 <span class="font-mono text-xs sm:text-sm font-bold text-[#4A2F17]">{{ $order->order_number }}</span>
             </div>
 
-            @if($order->payment_method === 'jazzcash')
+            @if(in_array($order->payment_method, ['jazzcash', 'easypaisa'], true))
                 <div class="inline-flex items-center space-x-1.5 rounded-full px-4 py-2 text-xs font-semibold border {{ $order->payment_status === 'paid' ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200' }}">
                     <span>💳</span>
-                    <span>JazzCash: {{ ucfirst($order->payment_status ?? 'unpaid') }}</span>
+                    <span>{{ $order->payment_method === 'easypaisa' ? 'Easypaisa' : 'JazzCash' }}: {{ ucfirst($order->payment_status ?? 'unpaid') }}</span>
                 </div>
             @endif
         </div>
 
-        <!-- Primary Action: Track Order Live (or Retry JazzCash if unpaid/failed) -->
+        <!-- Primary Action: Track Order Live (or Retry Online Payment if unpaid/failed) -->
         <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
             @if($order->payment_method === 'jazzcash' && ($order->payment_status ?? 'unpaid') !== 'paid')
                 <a href="{{ route('payment.jazzcash.pay', $order->id) }}" class="py-3.5 px-7 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center space-x-2 bg-[#9C1C23] hover:bg-[#7E161C] text-white transition-all shadow-md">
                     <span>💳</span>
                     <span>Complete JazzCash Payment Now →</span>
+                </a>
+            @elseif($order->payment_method === 'easypaisa' && ($order->payment_status ?? 'unpaid') !== 'paid')
+                <a href="{{ route('payment.easypaisa.pay', $order->id) }}" class="py-3.5 px-7 rounded-full text-xs sm:text-sm font-semibold inline-flex items-center space-x-2 bg-[#00A859] hover:bg-[#008A49] text-white transition-all shadow-md">
+                    <span>💳</span>
+                    <span>Complete Easypaisa Payment Now →</span>
                 </a>
             @endif
 
